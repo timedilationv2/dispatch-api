@@ -23,15 +23,30 @@ The form starts with order `4821` and request key `pack-4821-a`. Records disappe
 
 ### Create one label
 
-Select **Send request**. Expect `201 Created`, label `lbl_001`, and **Stored labels · 1**. Send again without changing either field. Expect `200 OK`, the same label ID, and a count of one.
+1. Select **Reset** to clear any earlier attempts. Check that the form shows **Waiting for a request** and **Stored labels · 0**.
+2. Leave **Drop next response** unchecked. Select **Send request** once.
+3. Verify `201 Created`, label `lbl_001`, and **Stored labels · 1**. This is the successful purchase you’ll compare with the timeout below.
 
 ### Reproduce a lost response
 
-1. Select **Reset**, check **Drop next response**, and leave both fields at their defaults.
-2. Select **Send request**. You’ll see **Timeout • No response received** and **Stored labels · 1**. Dispatch saved the label even though the client didn’t receive the confirmation.
-3. With both fields unchanged, select **Send request** again. Expect `200 OK`, label `lbl_001`, and **Stored labels · 1**. If the count goes to two, check whether you sent a different key.
+1. **Clear the first run.** Select **Reset**. Check for **Waiting for a request** and **Stored labels · 0**.
+2. **Check both fields.** The **Idempotency-Key** should be `pack-4821-a`; **order_id** should be `4821`. Leave both in place.
+3. **Arm the timeout.** Check **Drop next response**. Don’t send the request until the box is checked.
+4. **Send once.** Select **Send request**. Wait for **Timeout • No response received**. Check that **Stored labels · 1** is visible and **Drop next response** is now unchecked. The provider saved the label even though the client didn’t get the reply.
+5. **Keep the first attempt in place.** Confirm the key and order ID are unchanged. Don’t select **Reset**, reload the page, or leave it. Any of those would clear the stored label.
+6. **Retry once.** With **Drop next response** still unchecked, select **Send request** again.
+7. **Verify the result.** Look for `200 OK`, label `lbl_001`, and **Stored labels · 1**. You recovered the existing label. You didn’t create a second one.
 
-The count is visible here so you can check your work. A real client usually has to look up the shipment or rely on behavior the provider documents.
+### If your result differs
+
+| What you see | What to check |
+| --- | --- |
+| `201 Created` on the first send, with no timeout | The drop checkbox wasn’t armed. Select **Reset** and start the timeout exercise again. |
+| Another timeout on the retry | The drop checkbox may have been checked again. Start the exercise over if you want to match the walkthrough. |
+| `201 Created` on the retry | A new label was created. A count of **2** suggests you changed the key. A count of **1** suggests the simulator records may have been cleared. Reset and start again. |
+| `409 Conflict` or `400 Bad Request` | Compare the two fields with the values in step 2. Use the [response reference](./reference.md) to check the error, then reset and rerun the exercise. |
+
+The counter is a simulator aid. In a real integration, confirm the shipment through the provider’s documented lookup or retry behavior.
 
 [Open the training walkthrough with screenshots and warehouse examples](https://timedilationv2.github.io/dispatch-api/walkthrough/). For a live integration, read [Recover from a timeout](./retry.md) before deciding whether to retry.
 
