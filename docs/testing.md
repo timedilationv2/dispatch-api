@@ -23,6 +23,18 @@ Only the last request should change the counter. If both fields are invalid, fix
 
 Check **Drop next response** and send the defaults. Expect a timeout, one stored label and an unchecked box. Send again. Expect 200 with one stored label. A second 201 suggests that the key changed or the records were cleared.
 
+## Before enabling retries in an integration
+
+The browser simulator can demonstrate a dropped response and a successful replay. The following checks are for an integration test with a provider stub or sandbox, not additional tests that Dispatch already runs.
+
+| Inject this failure | Pass condition |
+| --- | --- |
+| The provider creates the label but the response never arrives. | When replay is documented and still valid, the app uses the same key and request, records the original label, and creates no second purchase. |
+| The purchase times out, lookup is unavailable, and replay is not guaranteed. | No second purchase request. The carton remains unresolved. The operator sees the original request reference and no success claim. |
+| The label is confirmed but printing fails. | The app retrieves or reprints the original label without submitting another purchase. |
+
+Check both the outbound requests and the operator’s status message. A correct status message alone doesn’t prove the app avoided a duplicate purchase.
+
 ## Automated checks
 
 Follow [local setup](./setup.md) and run `npm test`. The tests exercise the model and examples. The checkbox and counter are browser controls, so verify those manually before release.

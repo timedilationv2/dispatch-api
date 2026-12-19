@@ -9,34 +9,37 @@ import Demo from '../Demo.jsx';
 
 # Create a shipping label
 
-Your warehouse printer needs a label for order **4821**. You send the request, but the connection drops before you receive a label ID. Did the server create the label?
+Use the simulator to buy a fictional label for one carton, then recover it after a lost response. You don’t need an account or API key. The demo returns a label ID, not a printable label, and doesn’t buy shipping.
 
-You can safely ask again if you give the request a unique key **before the first attempt**. Dispatch uses that key to recognize a retry.
-
-Dispatch is a fictional API. This browser simulator needs no account, API key or installation. Use sample IDs only. It returns a label ID, not a printable document. No shipment leaves the warehouse.
+- **New carton:** use a new request key.
+- **Same carton, no response:** keep the original key and order ID. A missing response doesn’t mean the purchase failed.
+- **Label confirmed, printer jammed:** reprint the existing label. Don’t buy another one.
 
 ## Send your first request
 
-Select **Send request**. Look for `201 Created` and note the label ID. Send the same request again. You should see `200 OK` with the **same ID** and only one stored label.
+The form starts with order `4821` and request key `pack-4821-a`. Records disappear when you reset, refresh, or leave the page.
 
 <Demo />
 
-## Reproduce a lost response
+### Create one label
 
-1. Select **Reset** and check **Drop next response**.
-2. Send the request. The server stores a label, but the client receives no status code.
-3. Leave both fields unchanged and send again. The returned ID should be `lbl_001`.
+Select **Send request**. Expect `201 Created`, label `lbl_001`, and **Stored labels · 1**. Send again without changing either field. Expect `200 OK`, the same label ID, and a count of one.
 
-The counter shows what happened on the server. A real client usually can't see that counter. That's why the retry key matters.
+### Reproduce a lost response
 
-[See the annotated screenshots](https://timedilationv2.github.io/dispatch-api/walkthrough/).
+1. Select **Reset**, check **Drop next response**, and leave both fields at their defaults.
+2. Select **Send request**. You’ll see **Timeout • No response received** and **Stored labels · 1**. Dispatch saved the label even though the client didn’t receive the confirmation.
+3. With both fields unchanged, select **Send request** again. Expect `200 OK`, label `lbl_001`, and **Stored labels · 1**. If the count goes to two, check whether you sent a different key.
 
-[Decide when to retry](./retry.md) or [look up a response code](./reference.md).
+The count is visible here so you can check your work. A real client usually has to look up the shipment or rely on behavior the provider documents.
+
+[Open the training walkthrough with screenshots and warehouse examples](https://timedilationv2.github.io/dispatch-api/walkthrough/). For a live integration, read [Recover from a timeout](./retry.md) before deciding whether to retry.
 
 ## Choose your next task
 
-- [Run the example in JavaScript](./setup.md) to inspect the returned values.
-- [Ship an order in two boxes](./boxes.md) to see when you need a new key.
-- [Test the integration](./testing.md) against expected results.
+- [Run the example in JavaScript](./setup.md).
+- [Ship an order in two boxes](./boxes.md).
+- [Look up a response code](./reference.md).
+- [Test the integration](./testing.md).
 
-Open **FAQs** for help without leaving this page. Following a page link clears the simulated labels.
+Open **FAQs** for help without leaving the page.

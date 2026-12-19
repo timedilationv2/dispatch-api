@@ -3,26 +3,30 @@ sidebar_label: Recover from a timeout
 ---
 # Recover from a timeout
 
-A timeout tells you the client stopped waiting. It tells you nothing about whether Dispatch saved the label. Treat the outcome as **unknown** until you recover the original result.
+Treat a timed-out label purchase as **unresolved**. Keep the intended carton, order ID, original request and key together. Don’t mark the carton ready to ship until you have a label ID for that carton.
 
 ## Choose the next action
 
-| What you received | What to do |
+| What you know | Next action |
 | --- | --- |
-| No response | Retry once with the saved key and original order ID. |
-| 201 or 200 | Store the label ID against the order. Stop retrying. |
-| 400 | Check both fields against the [request rules](./reference.md). Correct the invalid field before resending. |
-| 409 | Stop. Compare the current order with the order originally assigned to this key. |
+| You found a label for the intended carton. | Retrieve it. If printing is the only problem, reprint it. Don’t buy a new label. |
+| No label is confirmed, but the provider documents replay for this key and request, and the key is still valid. | Retry with the **same key and request**, within the provider’s limits. Check the returned label before closing the job. |
+| You can’t confirm the outcome, and a safe replay isn’t available. | **Stop.** Hold the print job. Give the operator the carton, order ID, original key, and last error. Don’t make another purchase. |
 
-If a second attempt times out, hold the print job. Give the warehouse operator the order ID and request key so they can check the shipment ledger before anyone issues another label.
+If the provider can look up the purchase, check there first. Match the result to the carton, not just the order. A missing or ambiguous result doesn’t establish that no label was created.
 
-## Resolve a key conflict
+> **Example handoff:** Carton A, order 4821. The label request timed out, and I couldn’t confirm a label. I didn’t place another purchase. Check the original request `pack-4821-a` before buying a label.
 
-Suppose you created a label for order 4821, then changed the order to 4822 without changing the key. Dispatch returns `409 key_conflict` because that key already belongs to 4821.
+## Read the result in Dispatch
 
-- To recover the first label, restore **4821** and resend with the original key.
-- To ship the second order, confirm it needs its own label. Send **4822** with a new key, such as `pack-4822-a`.
+In the [Dispatch simulator](./start.mdx), you can replay the same key and order while the page’s records still exist. If a second attempt gives you no response, stop rather than switching keys.
 
-:::warning
-A new key authorizes a new label, even for the same order. Changing the key after a timeout can create the duplicate you were trying to prevent.
-:::
+| Result | What to do |
+| --- | --- |
+| `201 Created` or `200 OK` | Verify the returned order and record the label ID for the intended carton. Stop retrying. |
+| `400 Bad Request` | In Dispatch, invalid requests don’t save a label or consume the key. Check the [request rules](./reference.md) and correct the invalid field. |
+| `409 Conflict` | The key is already associated with a different order. Stop and compare the current request with the recorded original. |
+
+For example, after creating a label for `4821`, changing only the order to `4822` returns `409 key_conflict`. Restore `4821` and use the original key to recover that label. Use a new key for `4822` only if you’ve confirmed it’s a separate purchase.
+
+[See the timeout and retry side by side](https://timedilationv2.github.io/dispatch-api/walkthrough/) · [Verify label handling](./testing.md)
