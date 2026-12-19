@@ -9,3 +9,16 @@
 .desk button{cursor:pointer;margin:16px 8px 16px 0;border:1px solid #86edce;color:white;background:transparent;padding:10px 14px;border-radius:6px;font-weight:bold}
 .desk button:first-child{color:#112c35;background:#86edce}
 .desk pre{background:#081d25;color:#eefaf6;white-space:pre-wrap;overflow-wrap:anywhere}
+.faqOpen,.faqBox button{cursor:pointer;font:600 15px system-ui;border:1px solid #83e1c6;background:#123941;color:white;padding:10px 17px;border-radius:25px}
+.faqOpen{position:fixed;bottom:18px;left:18px;z-index:190;box-shadow:0 4px 18px #071f2930}
+.faqBox{padding:0;width:min(600px,94vw);max-height:82dvh;border:0;border-radius:16px;background:var(--ifm-background-surface-color);color:var(--ifm-font-color-base);overscroll-behavior:contain}
+.faqBox::backdrop{background:#031820a6}
+.faqBox header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#112c35;color:white;padding:20px}
+.faqBox h2{font-size:1.25rem;margin:0;color:white}
+.faqBox section{padding:4px 22px 18px}
+.faqBox details{border-bottom:1px solid #83949a55}
+.faqBox summary{cursor:pointer;font-weight:600;padding:14px 0}
+.faqBox details[open] summary{color:var(--ifm-color-primary)}
+body:has(.faqBox[open]){overflow:hidden}
+.main-wrapper{padding-bottom:80px}
+.menu__list:last-child{margin-bottom:70px}

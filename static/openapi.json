@@ -1,0 +1,151 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Dispatch API",
+    "version": "1.0.0",
+    "description": "Fictional contract for a browser simulation. No HTTP service."
+  },
+  "servers": [
+    {
+      "url": "https://dispatch.example",
+      "description": "Placeholder only"
+    }
+  ],
+  "paths": {
+    "/v1/labels": {
+      "post": {
+        "operationId": "createLabel",
+        "summary": "Create or replay a label",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "example": "pack-4821-a"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "order_id"
+                ],
+                "properties": {
+                  "order_id": {
+                    "type": "string",
+                    "pattern": "^[0-9]{1,12}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "label_id",
+                    "order_id"
+                  ],
+                  "properties": {
+                    "label_id": {
+                      "type": "string",
+                      "pattern": "^lbl_[0-9]{3,}$"
+                    },
+                    "order_id": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,12}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "label_id",
+                    "order_id"
+                  ],
+                  "properties": {
+                    "label_id": {
+                      "type": "string",
+                      "pattern": "^lbl_[0-9]{3,}$"
+                    },
+                    "order_id": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,12}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key",
+                        "invalid_order"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Key already assigned to another order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "key_conflict"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

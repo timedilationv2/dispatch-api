@@ -1,1 +1,1 @@
-module.exports={guide:['start','retry','reference','production']}
+module.exports={guide:['start','setup','boxes','retry','reference','testing','production']}
