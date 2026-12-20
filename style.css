@@ -22,3 +22,63 @@
 body:has(.faqBox[open]){overflow:hidden}
 .main-wrapper{padding-bottom:80px}
 .menu__list:last-child{margin-bottom:70px}
+/* Guided lesson */
+body:has(.dispatchLesson){--paper:#faf8f1;--ink:#162e3b;--accent:#b43a13;--rule:#172e3933;background:var(--paper);color:var(--ink)}
+[data-theme=dark] body:has(.dispatchLesson){--paper:#11232c;--ink:#fff7e8;--accent:#ff956c;--rule:#ffffff42}
+body:has(.dispatchLesson) :is(.theme-doc-sidebar-container,.theme-doc-breadcrumbs,.pagination-nav,.theme-doc-footer){display:none}
+body:has(.dispatchLesson) .theme-doc-sidebar-menu{display:block}
+body:has(.dispatchLesson) main,body:has(.dispatchLesson) main .col{max-width:100%!important;width:100%}
+body:has(.dispatchLesson) main .container{max-width:1090px!important;margin:auto!important;padding:0 24px}
+body:has(.dispatchLesson) .navbar{background:var(--paper);box-shadow:none;border-bottom:1px solid var(--rule)}
+body:has(.dispatchLesson) .navbar__brand{color:var(--ink)}
+.dispatchLesson .mast{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:36px 0 28px}
+.mast svg{width:22%;flex:none}
+.dispatchLesson .stamp,.track span,.monitor,.caption{font:600 12px/1.5 ui-monospace,monospace}
+.dispatchLesson .stamp{text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
+.dispatchLesson .mast h1{font:normal clamp(40px,5.4vw,74px)/1.06 Georgia,serif;letter-spacing:-.055em;color:inherit;margin:12px 0}
+.dispatchLesson p{font-size:17px;line-height:1.55;margin:0;max-width:63ch}
+.track,.bench,.values{display:grid;grid-template-columns:repeat(4,1fr)}
+.track{gap:6px}
+.track span{border-top:3px solid var(--rule);padding:12px 0 20px;text-transform:uppercase}
+.track span.on{border-color:var(--accent);color:var(--accent)}
+.track b{margin-left:6px}
+.bench{grid-template-columns:1fr 1fr;border:1px solid var(--rule)}
+.lessonCopy,.monitor{padding:clamp(20px,3vw,42px);min-width:0}
+.lessonCopy h2,body:has(.dispatchLesson) .markdown>h2{font:normal clamp(29px,3vw,42px)/1.12 Georgia,serif;letter-spacing:-.04em;margin:16px 0;color:inherit}
+.lessonCopy button{cursor:pointer;font:600 15px system-ui;padding:14px 18px;border:0;margin-top:22px}
+.lessonCopy .go{background:#b73810;color:white}
+.lessonCopy .again{background:none;color:inherit}
+.lessonCopy .choice{display:block;background:transparent;color:inherit;border:1px solid var(--rule);margin:12px 0;width:100%;text-align:left}
+.lessonCopy button:hover{text-decoration:underline}
+.monitor{background:#142e3c;color:#fffaf0;display:flex;flex-direction:column;justify-content:center}
+.rail,.feedback>div{display:flex;justify-content:space-between;gap:6px}
+.monitor>.rail{color:#ffae7f}
+.ticket{background:#fffaf0;color:#142e3c;padding:20px;margin:20px 0 12px;border-left:6px solid #ff7340}
+.ticket .rail{border-bottom:1px dashed #839298;padding-bottom:10px}
+.values{grid-template-columns:2fr 3fr;margin:14px 0;gap:8px}
+.values strong{display:block;font-size:clamp(16px,1.7vw,23px)}
+.barcode{height:28px;background:repeating-linear-gradient(90deg,#152e3a 0 2px,transparent 2px 5px,#152e3a 5px 6px,transparent 6px 9px,#152e3a 9px 14px,transparent 14px 16px,#152e3a 16px 19px,transparent 19px 23px)}
+.feedback>div{padding:9px 0;border-bottom:1px solid #ffffff35;font-size:14px}
+.feedback b{color:#ffb289}
+.caption{margin:16px 0 26px;font-weight:400}
+body:has(.dispatchLesson) .lab{border:0;border-top:1px solid var(--rule);border-radius:0;background:none;box-shadow:none;color:inherit;padding:18px 0;margin:0}
+.lab summary{cursor:pointer;font:600 17px system-ui}
+.lab[open] summary{margin-bottom:16px}
+body:has(.dispatchLesson) .markdown>h2{margin-top:44px}
+@media(max-width:760px){
+.bench{grid-template-columns:1fr}
+.dispatchLesson .mast{padding:22px 0}
+.mast svg{display:none}
+body:has(.dispatchLesson) main .container{padding:0 16px}
+.track b{display:block;margin:0}
+.track span{font-size:11px;padding:7px 0}
+.dispatchLesson p{font-size:15px}
+.lessonCopy h2{margin:8px 0}
+.lessonCopy button{margin-top:12px;padding:12px 10px;font-size:14px}
+.monitor{padding:16px;font-size:11px}
+.ticket{margin:10px 0;padding:12px}
+.values{margin:8px 0}
+.barcode{height:16px}
+.feedback>div{font-size:12px;padding:5px 0}
+body:has(.dispatchLesson) .faqOpen{left:auto;right:8px;bottom:6px;font-size:12px;padding:7px 10px}
+}

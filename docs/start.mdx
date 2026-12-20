@@ -1,135 +1,61 @@
 ---
 slug: /
+title: Recover a shipping label
 sidebar_label: Create a shipping label
+hide_title: true
 hide_table_of_contents: true
 ---
-import Demo from '../Demo.jsx';
+import Lesson from '../Lesson.jsx';
 
-<div className="eyebrow">DEVELOPER GUIDE　 /　 V1　 /　 ARSALAN KHAN</div>
+<Lesson />
 
-# Create a shipping label
-
-**In this lesson:** recover a label after a timeout, then decide when to retrieve, reprint, or buy a new one.
-
-Dispatch is a fictional API. The simulator uses sample IDs and doesn’t buy shipping or print a real label.
-
-:::note[At the packing station]
-
-**Packer:** “I clicked Buy label. The Wi-Fi dropped and I never got a tracking number. Should I buy it again?”
-
-**Shift lead:** “We don’t know yet whether it went through. Check for the original label first. If the provider lets us retry safely, use the same request and key. A new key can buy another label for the same box.”
-
-:::
-
-## Recover a shipping label after a timeout {#send-your-first-request}
-
-Use the simulator to recover the original label without buying a second one. The **Idempotency-Key** identifies one purchase. The **order_id** identifies the order it belongs to.
-
-<Demo />
-
-### Step 1 — Prepare the simulator {#set-up-the-request}
-
-Select **Reset**. Before you send anything, check these four values.
-
-| Look for | Starting value |
-| --- | --- |
-| Response | **Waiting for a request** |
-| Stored labels | **0** |
-| Idempotency-Key | `pack-4821-a` |
-| order_id | `4821` |
-
-### Step 2 — Simulate a lost response {#reproduce-a-lost-response}
-
-1. Check **Drop next response**.
-2. Select **Send request** once.
-3. Look for **Timeout • No response received**. Before you retry, check **Stored labels**.
-
-**Why does the count show 1?** Dispatch saved the label before the simulator dropped the reply. The packing app missed the confirmation, but the purchase went through.
-
-### Step 3 — Recover the original label {#send-then-retry}
-
-Stay on this page. Resetting or refreshing clears the simulator’s records.
-
-1. Check that the key is still `pack-4821-a` and the order ID is still `4821`.
-2. Confirm that **Drop next response** cleared automatically.
-3. Select **Send request** again.
-
-| Look for | Expected result |
-| --- | --- |
-| Response status | `200 OK` |
-| label_id | `lbl_001` |
-| Stored labels | **1** |
-
-### Step 4 — Check your understanding
-
-<details>
-<summary>How can you tell the retry didn’t buy a second label?</summary>
-
-The count was **1** after the timeout and stayed at **1** after the retry. Dispatch recognized the same key and order ID, so it returned the existing label with `200 OK`. A new purchase would return `201 Created` and increase the count.
-
-</details>
-
-:::tip[What the count proves]
-
-The timeout is what the packing app saw. The count reflects what Dispatch stored. In a real integration, the packing app needs a matching label from a provider lookup or a documented safe retry; it usually can’t see that count.
-
-:::
-
-[Compare your screen with the three annotated checkpoints](https://timedilationv2.github.io/dispatch-api/walkthrough/).
-
-### If your result differs
+<details className="lab">
+<summary>Sandbox troubleshooting</summary>
 
 | What you see | How to recover |
 | --- | --- |
-| First send returns `201 Created` instead of a timeout. | The checkbox wasn’t armed. Reset and restart at step 1. |
+| First send returns `201 Created` instead of a timeout. | The checkbox wasn’t armed. Reset the sandbox and repeat the exercise. |
 | Retry times out again. | The checkbox may have been checked again. Clear it, leave the fields and records in place, then retry in the simulator. |
-| Retry returns `201 Created`. | A new label was created. Count **2** suggests the key changed; count **1** suggests you cleared the records. Reset and restart at step 1. |
-| `400 Bad Request` or `409 Conflict`. | Check both field values against step 1. See the [response reference](./reference.md), then reset and rerun the exercise. |
+| Retry returns `201 Created`. | A new label was created. Count **2** suggests the key changed; count **1** suggests you cleared the records. Reset the sandbox and repeat the exercise. |
+| `400 Bad Request` or `409 Conflict`. | Check both field values against the sample ticket. See the [response reference](./reference.md), then reset and rerun the exercise. |
 
-## Practice: three packing-floor decisions
+</details>
+
+## Decisions at the packing station
 
 These are fictional training cases, not descriptions of Walmart’s or Amazon’s internal systems or guarantees about their retry behavior.
 
-:::note[Case A · Walmart Marketplace]
+<details className="lab">
+<summary>A　 /　 Walmart Marketplace</summary>
 
-A seller’s station disconnects before a tracking number appears. When it comes back, the app offers **Buy label** again. What would you check before buying anything?
+**A seller’s station disconnects before a tracking number appears. When it comes back, the app offers **Buy label** again. What would you check before buying anything?**
 
-:::
-
-<details>
-<summary>Check your decision</summary>
 
 Look up labels for that purchase order and match any result to the carton you’re packing. If you can’t establish the outcome, follow the provider’s recovery procedure rather than starting a new purchase. [Walmart’s public label purchase and lookup docs](https://developer.walmart.com/us-marketplace/docs/buy-shipping).
 
 </details>
 
-:::note[Case B · Amazon Buy Shipping]
+<details className="lab">
+<summary>B　 /　 Amazon Buy Shipping</summary>
 
-An independent seller’s app already shows the shipment and tracking number, but the thermal printer jams. Is it the purchase or the print job that failed?
+**An independent seller’s app already shows the shipment and tracking number, but the thermal printer jams. Is it the purchase or the print job that failed?**
 
-:::
-
-<details>
-<summary>Check your decision</summary>
 
 The print job failed. Retrieve or reprint the existing label for that carton. A second purchase won’t fix the printer. [Amazon’s public Shipping API reference](https://developer-docs.shipping.amazon.com/apis/docs/shipping-api-v2-reference).
 
 </details>
 
-:::note[Case C · Two cartons, one order]
+<details className="lab">
+<summary>C　 /　 Two cartons, one order</summary>
 
-Carton A has a label. The remaining item needs carton B. The order is still `4821`. Should you reuse the same key?
+**Carton A has a label. The remaining item needs carton B. The order is still `4821`. Should you reuse the same key?**
 
-:::
 
-<details>
-<summary>Check your decision</summary>
-
-No. Carton B needs its own label. In Dispatch, keep the order ID and use a new key, such as `pack-4821-b`. Expect `201 Created`, `lbl_002`, and **Stored labels · 2** if you’re continuing from step 4.
+No. Carton B needs its own label. In Dispatch, keep the order ID and use a new key, such as `pack-4821-b`. Expect `201 Created`, `lbl_002`, and **Stored labels · 2** if the sandbox already holds the first label.
 
 </details>
 
-## Choose your next task
+## Continue learning
 
 - [Recover from a timeout in an integration](./retry.md).
 - [Run the request in JavaScript](./setup.md).
