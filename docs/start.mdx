@@ -21,26 +21,53 @@ Dispatch is a fictional API. The simulator uses sample IDs and doesn’t buy shi
 
 :::
 
-## Send your first request
+## Recover a shipping label after a timeout {#send-your-first-request}
 
-Use the form below for the exercise. In Dispatch, the **Idempotency-Key** identifies the intended label purchase. Keep that key and the order ID unchanged when retrying the same purchase.
+Use the simulator to recover the original label without buying a second one. The **Idempotency-Key** identifies one purchase. The **order_id** identifies the order it belongs to.
 
 <Demo />
 
-## Reproduce a lost response
+### Step 1 — Prepare the simulator {#set-up-the-request}
 
-### Set up the request
+Select **Reset**. Before you send anything, check these four values.
 
-1. **Select Reset.** Verify **Waiting for a request** and **Stored labels · 0**.
-2. **Check the fields.** Leave **Idempotency-Key** as `pack-4821-a` and **order_id** as `4821`.
-3. **Check Drop next response.** Before sending, predict whether a timeout will leave the count at zero or one.
+| Look for | Starting value |
+| --- | --- |
+| Response | **Waiting for a request** |
+| Stored labels | **0** |
+| Idempotency-Key | `pack-4821-a` |
+| order_id | `4821` |
 
-### Send, then retry
+### Step 2 — Simulate a lost response {#reproduce-a-lost-response}
 
-4. **Select Send request once.** Expect **Timeout • No response received** and **Stored labels · 1**. Dispatch saved the label but hid the reply. The checkbox clears automatically.
-5. **Leave the first attempt in place.** Don’t reset, refresh, or leave the page. Check that both fields stayed the same and **Drop next response** is unchecked.
-6. **Select Send request again.** This is a retry of the same purchase, not a request for another label.
-7. **Check the result.** Expect `200 OK`, label `lbl_001`, and **Stored labels · 1**. The existing label came back. No second label was created.
+1. Check **Drop next response**.
+2. Select **Send request** once.
+3. Look for **Timeout • No response received**. Before you retry, check **Stored labels**.
+
+**Why does the count show 1?** Dispatch saved the label before the simulator dropped the reply. The packing app missed the confirmation, but the purchase went through.
+
+### Step 3 — Recover the original label {#send-then-retry}
+
+Stay on this page. Resetting or refreshing clears the simulator’s records.
+
+1. Check that the key is still `pack-4821-a` and the order ID is still `4821`.
+2. Confirm that **Drop next response** cleared automatically.
+3. Select **Send request** again.
+
+| Look for | Expected result |
+| --- | --- |
+| Response status | `200 OK` |
+| label_id | `lbl_001` |
+| Stored labels | **1** |
+
+### Step 4 — Check your understanding
+
+<details>
+<summary>How can you tell the retry didn’t buy a second label?</summary>
+
+The count was **1** after the timeout and stayed at **1** after the retry. Dispatch recognized the same key and order ID, so it returned the existing label with `200 OK`. A new purchase would return `201 Created` and increase the count.
+
+</details>
 
 :::tip[What the count proves]
 
@@ -57,7 +84,7 @@ The timeout is what the packing app saw. The count reflects what Dispatch stored
 | First send returns `201 Created` instead of a timeout. | The checkbox wasn’t armed. Reset and restart at step 1. |
 | Retry times out again. | The checkbox may have been checked again. Clear it, leave the fields and records in place, then retry in the simulator. |
 | Retry returns `201 Created`. | A new label was created. Count **2** suggests the key changed; count **1** suggests you cleared the records. Reset and restart at step 1. |
-| `400 Bad Request` or `409 Conflict`. | Check both field values against step 2. See the [response reference](./reference.md), then reset and rerun the exercise. |
+| `400 Bad Request` or `409 Conflict`. | Check both field values against step 1. See the [response reference](./reference.md), then reset and rerun the exercise. |
 
 ## Practice: three packing-floor decisions
 
@@ -98,7 +125,7 @@ Carton A has a label. The remaining item needs carton B. The order is still `482
 <details>
 <summary>Check your decision</summary>
 
-No. Carton B needs its own label. In Dispatch, keep the order ID and use a new key, such as `pack-4821-b`. Expect `201 Created`, `lbl_002`, and **Stored labels · 2** if you’re continuing from step 7.
+No. Carton B needs its own label. In Dispatch, keep the order ID and use a new key, such as `pack-4821-b`. Expect `201 Created`, `lbl_002`, and **Stored labels · 2** if you’re continuing from step 4.
 
 </details>
 
